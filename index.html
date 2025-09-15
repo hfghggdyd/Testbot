@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RICHKI WORLD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        /* আপনার সিএসএস কোড এখানে থাকবে (কিছু নতুন স্টাইল যোগ করা হয়েছে) */
+        :root {
+            --primary-gradient: linear-gradient(90deg, #8E2DE2, #4A00E0);
+            --info-card-gradient: linear-gradient(90deg, #6a82fb, #4a65e0);
+            --info-card-btn-color: #4a65e0;
+            --secondary-color: #f0f2f5;
+            --text-dark: #333;
+            --text-light: #666;
+            --card-bg: #ffffff;
+            --green-color: #28a745;
+            --warning-bg: #fff4e6;
+            --warning-border: #ff8c00;
+            --border-radius: 15px;
+            --disabled-color: #bdc3c7;
+        }
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: var(--secondary-color); color: var(--text-dark); -webkit-user-select: none; user-select: none; }
+        .mobile-container { max-width: 400px; margin: auto; background-color: #f8f9fa; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); position: relative; padding-bottom: 70px; overflow-x: hidden; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background-color: var(--card-bg); border-bottom: 1px solid #e0e0e0; }
+        .header-title { font-weight: 600; font-size: 18px; }
+        .main-content { padding: 20px; }
+        .page { display: none; } .page.active { display: block; }
+        .card { background: var(--card-bg); border-radius: var(--border-radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .btn { border: none; border-radius: 12px; padding: 12px 20px; font-weight: 600; font-size: 16px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease-in-out; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .btn:active { transform: scale(0.95); box-shadow: none; }
+        .btn:disabled { background: var(--disabled-color); cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-primary { background: var(--primary-gradient); color: white; }
+        .profile-header { display: flex; align-items: center; margin-bottom: 20px; }
+        .profile-header img { width: 40px; height: 40px; border-radius: 50%; margin-right: 12px; }
+        .balance-card { background: var(--primary-gradient); color: white; text-align: center; padding: 25px; }
+        .balance-card .amount { font-size: 36px; font-weight: 700; }
+        .page-title { text-align: center; font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+        
+        /* UPDATED WITHDRAW PAGE STYLE */
+        .withdraw-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .info-box { background: var(--secondary-color); padding: 15px; border-radius: 10px; text-align: center; }
+        .info-box .title { font-size: 14px; color: var(--text-light); margin-bottom: 5px; }
+        .info-box .value { font-size: 18px; font-weight: 600; color: #4A00E0; }
+
+        /* UPDATED WATCH ADS PAGE STYLE */
+        .ads-progress-card { text-align: center; padding: 25px; }
+        .ads-progress-bar { background-color: var(--secondary-color); border-radius: 10px; height: 20px; overflow: hidden; margin: 15px 0; }
+        .ads-progress-fill { background: var(--primary-gradient); height: 100%; width: 0%; border-radius: 10px; transition: width 0.5s ease; }
+        .ads-count-text { font-size: 18px; font-weight: 600; }
+        .ads-timer-text { font-size: 14px; color: var(--text-light); margin-top: 10px; }
+
+        .footer-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 400px; margin: auto; display: flex; justify-content: space-around; background: var(--card-bg); padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); border-top-left-radius: 20px; border-top-right-radius: 20px; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--text-light); cursor: pointer; text-decoration: none; }
+        .nav-item i { font-size: 22px; margin-bottom: 4px; }
+        .nav-item.active { color: #4A00E0; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <div class="header">
+            <span class="header-title">Loading...</span>
+        </div>
+
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="main-content">
+                <div class="profile-header">
+                    <img id="home-profile-img" src="" alt="">
+                    <div class="info">
+                        <div id="home-profile-name" class="name">User</div>
+                        <div id="home-balance-small" class="balance-small">BDT 0.00</div>
+                    </div>
+                </div>
+                <div class="card balance-card">
+                    <div class="title">Available Balance</div>
+                    <div id="home-balance-large" class="amount">BDT 0.00</div>
+                </div>
+                <!-- ... other home content ... -->
+            </div>
+        </div>
+
+        <!-- WITHDRAW PAGE (IMPROVED) -->
+        <div id="withdraw" class="page">
+            <div class="main-content">
+                <h2 class="page-title">Withdraw Funds</h2>
+                <div class="withdraw-info-grid">
+                    <div class="info-box">
+                        <div class="title">Minimum Withdraw</div>
+                        <div id="withdraw-min" class="value">BDT 0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="title">Withdrawal Fee</div>
+                        <div id="withdraw-fee" class="value">0%</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>New Request</h4>
+                    <form id="withdraw-form">
+                        <!-- Form fields -->
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- WATCH ADS PAGE (IMPROVED) -->
+        <div id="watch-ads" class="page">
+            <div class="main-content">
+                <h2 class="page-title">Watch & Earn</h2>
+                <div class="card ads-progress-card">
+                    <div class="ads-count-text"><span id="ads-watched-count">0</span> / <span id="ads-daily-limit">0</span> Ads Watched Today</div>
+                    <div class="ads-progress-bar">
+                        <div id="ads-progress-fill" class="ads-progress-fill"></div>
+                    </div>
+                    <div id="ads-timer-text" class="ads-timer-text"></div>
+                </div>
+                <div class="card">
+                    <a id="watch-ad-btn" href="#" target="_blank" class="btn btn-primary">
+                        <i class="fa-solid fa-play"></i> Watch Ad & Earn
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Other pages here -->
+
+        <div class="footer-nav">
+            <a href="#home" class="nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+            <a href="#withdraw" class="nav-item"><i class="fa-solid fa-wallet"></i><span>Withdraw</span></a>
+            <a href="#watch-ads" class="nav-item"><i class="fa-solid fa-play-circle"></i><span>Watch Ads</span></a>
+        </div>
+    </div>
+
+<script>
+    // --- Firebase Configuration ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyDJgBUIcNlTKNiAIIHwlqcBamwR1Mt6ydQ",
+        authDomain: "richki-world.firebaseapp.com",
+        databaseURL: "https://richki-world-default-rtdb.firebaseio.com",
+        projectId: "richki-world",
+        storageBucket: "richki-world.appspot.com",
+        messagingSenderId: "950693282315",
+        appId: "1:950693282315:web:5f11ff3dbb0659f6077d0e"
+    };
+
+    // --- Monetag Direct Link ---
+    const monetagDirectLink = "https://otieu.com/4/9874827";
+
+    // --- Initialize Firebase ---
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+
+        if (!tg.initDataUnsafe || !tg.initDataUnsafe.user) {
+            document.body.innerHTML = "<h1>Please open this app inside Telegram.</h1>";
+            return;
+        }
+
+        const user = tg.initDataUnsafe.user;
+        const userId = user.id.toString();
+
+        let appSettings = {};
+        let userData = {};
+
+        const settingsRef = database.ref('settings');
+        const userRef = database.ref('users/' + userId);
+
+        // Fetch settings and user data
+        settingsRef.on('value', (snapshot) => {
+            appSettings = snapshot.val();
+            userRef.on('value', (userSnapshot) => {
+                if (!userSnapshot.exists()) {
+                    // Create a new user if they don't exist
+                    const newUser = {
+                        name: user.first_name + (user.last_name ? ' ' + user.last_name : ''),
+                        username: user.username || '',
+                        balance: 0,
+                        total_earnings: 0,
+                        ads_watched_today: 0,
+                        last_ad_watch_date: new Date().toISOString().split('T')[0]
+                    };
+                    userRef.set(newUser);
+                    userData = newUser;
+                } else {
+                    userData = userSnapshot.val();
+                }
+                updateUI();
+            });
+        });
+
+        function updateUI() {
+            // Update profile info
+            document.getElementById('home-profile-name').innerText = userData.name;
+            document.getElementById('header-title').innerText = user.first_name + "'s Wallet";
+            if (user.photo_url) {
+                document.getElementById('home-profile-img').src = user.photo_url;
+            }
+
+            // Update balance
+            const balanceFormatted = `BDT ${userData.balance.toFixed(2)}`;
+            document.getElementById('home-balance-small').innerText = balanceFormatted;
+            document.getElementById('home-balance-large').innerText = balanceFormatted;
+
+            // Update Withdraw Page
+            document.getElementById('withdraw-min').innerText = `BDT ${appSettings.minWithdraw}`;
+            document.getElementById('withdraw-fee').innerText = `${appSettings.withdrawFeePercent}%`;
+
+            // Update Watch Ads Page
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.last_ad_watch_date !== today) {
+                userData.ads_watched_today = 0; // Reset ads for new day
+                userRef.update({ ads_watched_today: 0, last_ad_watch_date: today });
+            }
+
+            const adsLimit = appSettings.dailyAdsLimit;
+            const adsWatched = userData.ads_watched_today;
+            document.getElementById('ads-watched-count').innerText = adsWatched;
+            document.getElementById('ads-daily-limit').innerText = adsLimit;
+
+            const progressPercent = (adsWatched / adsLimit) * 100;
+            document.getElementById('ads-progress-fill').style.width = `${progressPercent}%`;
+
+            const watchAdBtn = document.getElementById('watch-ad-btn');
+            if (adsWatched >= adsLimit) {
+                watchAdBtn.classList.add('disabled');
+                watchAdBtn.removeAttribute('href');
+                watchAdBtn.innerHTML = '<i class="fa-solid fa-check"></i> Daily Limit Reached';
+                document.getElementById('ads-timer-text').innerText = "Come back tomorrow for more ads!";
+            } else {
+                watchAdBtn.classList.remove('disabled');
+                watchAdBtn.href = monetagDirectLink;
+                watchAdBtn.innerHTML = `<i class="fa-solid fa-play"></i> Watch Ad & Earn BDT ${appSettings.adReward.toFixed(2)}`;
+                document.getElementById('ads-timer-text').innerText = "";
+            }
+        }
+
+        // Handle Watch Ad button click
+        document.getElementById('watch-ad-btn').addEventListener('click', function(e) {
+            if (userData.ads_watched_today < appSettings.dailyAdsLimit) {
+                // Update database before redirecting to the ad
+                const updates = {};
+                updates.ads_watched_today = userData.ads_watched_today + 1;
+                updates.balance = userData.balance + appSettings.adReward;
+                updates.total_earnings = userData.total_earnings + appSettings.adReward;
+                userRef.update(updates);
+            } else {
+                e.preventDefault(); // Prevent link from opening if limit is reached
+            }
+        });
+        
+        // Navigation logic
+        const navItems = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page');
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = item.getAttribute('href').substring(1);
+                pages.forEach(p => p.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                navItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    });
+</script>
+</body>
+</html>
